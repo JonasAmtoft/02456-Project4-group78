@@ -13,6 +13,7 @@ MODELS = {
     'squad': {'baseline': ('encoder', 'checkpoints/squad_scratch'),
               'bert_small': ('bert_small', 'checkpoints/squad_bert_small')},
     'fiqa': {'bert_small': ('bert_small', 'checkpoints/bert_small')},
+    'quora': {'bert_small': ('bert_small', 'checkpoints/bert_small')},
 }
 NAMES = {'baseline': 'Baseline', 'bert_small': 'BERT-Small'}
 

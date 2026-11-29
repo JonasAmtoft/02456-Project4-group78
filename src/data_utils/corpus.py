@@ -1,7 +1,7 @@
 import os
 import shutil
 from datasets import Dataset, DatasetDict, load_from_disk
-from src.data_utils.download_retrieval_datasets import get_fiqa_dataset, get_squad_dataset
+from src.data_utils.download_retrieval_datasets import get_fiqa_dataset, get_squad_dataset, get_quora_dataset
 import random
 
 class Corpus:
@@ -64,7 +64,7 @@ class Corpus:
 
 
     def __load_data(self, base_dir) -> dict[Dataset]:
-        assert self.dataset_name in ['squad', 'fiqa'], f'Dataset {self.dataset_name} not supported. Options are ["squad", "fiqa"]'
+        assert self.dataset_name in ['squad', 'fiqa', 'quora'], f'Dataset {self.dataset_name} not supported. Options are ["squad", "fiqa", "quora"]'
         
         if self.dataset_name == 'fiqa':
             ds = get_fiqa_dataset(base_dir)
@@ -79,16 +79,22 @@ class Corpus:
 
             ds = {'train': ds['train'], 'validation': validation, 'test': test}
 
+        elif self.dataset_name == 'quora':
+            ds = get_quora_dataset(base_dir)
+
         return {key: ds[key] for key in ds.keys()}
 
     def __rename_columns(self) -> dict[Dataset]:
         column_mapping = {'fiqa':  'ground_truths',
-                          'squad': 'context'
+                          'squad': 'context',
+                          'quora': 'positive',
                          }
         
         for key in self.ds:
+            if self.dataset_name == 'quora':
+                self.ds[key] = self.ds[key].rename_column('anchor', 'question')
             self.ds[key] = self.ds[key].rename_column(column_mapping[self.dataset_name], 'text')
-            if self.dataset_name == 'squad':
+            if self.dataset_name in ['squad', 'quora']:
                 self.ds[key] = self.ds[key].map(lambda r: {'text': [r['text']]})
 
         return self.ds
